@@ -1,0 +1,27 @@
+[Unit]
+Description=SecureLab OS — University Lab Resource Manager
+After=network.target
+
+[Service]
+Type=simple
+User=securelab
+Group=securelab
+WorkingDirectory=/opt/securelab
+Environment="PATH=/opt/securelab/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+Environment="STREAMLIT_SERVER_HEADLESS=true"
+Environment="STREAMLIT_BROWSER_GATHER_USAGE_STATS=false"
+# Bound to localhost: the dashboard has no authentication.
+# Change to 0.0.0.0 only on a trusted LAN (or put a reverse proxy with auth in front).
+ExecStart=/opt/securelab/venv/bin/streamlit run dashboard/app.py \
+    --server.port 8501 \
+    --server.address 127.0.0.1 \
+    --server.headless true
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=securelab
+
+[Install]
+WantedBy=multi-user.target
